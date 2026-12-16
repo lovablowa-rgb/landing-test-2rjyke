@@ -48,8 +48,7 @@ function mount(site){
      content=`<h2>Отсканируй свою ладонь</h2>
        <div class="frame scanframe"><img src="images/palm_real.jpg" alt="Открытая ладонь" width="864" height="1152"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i><b class="beam"></b></div>
        <p class="detail">Посмотрим на основные линии ладони и начнём разбор 2027 года с выбранной темы — ${themes[topic]}.</p>
-       <button class="finish" type="button" data-do="scan" data-focus="${focus}">Перейти к скану ладони</button>
-       <button class="plain cursor-interaction" data-do="restart">Пройти заново</button>`;
+       <button class="finish" type="button" data-do="scan" data-focus="${focus}">Перейти к скану ладони</button>`;
    }
    panel.innerHTML=`<div class="inside">${header}${content}</div>`;
    if(n===total && window.lucide)window.lucide.createIcons({attrs:{'stroke-width':1}});
@@ -59,7 +58,6 @@ function mount(site){
    if(!button)return;
    if(button.dataset.pick!==undefined)choices.push(Number(button.dataset.pick));
    if(button.dataset.do==='scan'){openScanner(button.dataset.focus);return}
-   if(button.dataset.do==='restart'){choices=[]}
    if(button.dataset.do==='back'){
      choices.pop();
    }

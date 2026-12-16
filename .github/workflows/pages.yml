@@ -33,8 +33,8 @@ jobs:
           base64 -d .enc/images/portrait.jpg.b64 > _site/images/portrait.jpg
           base64 -d .enc/fonts/philosopher.woff2.b64 > _site/fonts/philosopher.woff2
           check() { test "$(sha256sum "$1" | awk '{print $1}')" = "$2" || { echo "HASH MISMATCH $1"; exit 1; }; }
-          check _site/index.html 4f6e694cc435376702a462ce5e0f7d1b2087ddaaa24b13e2b40acde28909d7b6
-          check _site/css/style.css 13c2a481f0dbc3cb3682bb37054d4e771d8dfd600580bfba26de58bfd622cfbb
+          check _site/index.html a2fff7a82c755be861d3d6042377d7fc9842a9236659838ce2156a57129188ae
+          check _site/css/style.css 673390960195e7ff24e8111a54c5c6f2711edd5cfc22cd283c76b3ab1c869ca1
           check _site/js/main.js 8afaaaa6341efc323c72322cee60c8a9a53dc6caf535f965848faee1094ecd31
           check _site/js/vision_bundle.mjs fb0c02c296f44ce0cc324ba16bd646d8773eb4a7847db4019cc4d0430db7a9b5
           check _site/js/wasm/vision_wasm_internal.js 2aa5fd3fdd3d8208cd7587df0bb19fb6925c4ea16a76dd025aedc1f64d6a6309

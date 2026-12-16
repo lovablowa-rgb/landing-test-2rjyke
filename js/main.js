@@ -45,8 +45,8 @@ function mount(site){
      content=`<h2>${question}</h2><div class="answers">${buttons(list)}</div>`;
    }else{
      const focus=['money','career','love','luck'][topic];
-     content=`<h2>Отсканируй левую ладонь</h2>
-       <div class="frame"><i data-lucide="hand" aria-hidden="true"></i></div>
+     content=`<h2>Отсканируй свою ладонь</h2>
+       <div class="frame scanframe"><img src="images/palm_real.jpg" alt="Открытая ладонь" width="864" height="1152"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i><b class="beam"></b></div>
        <p class="detail">Посмотрим на основные линии ладони и начнём разбор 2027 года с выбранной темы — ${themes[topic]}.</p>
        <button class="finish" type="button" data-do="scan" data-focus="${focus}">Перейти к скану ладони</button>
        <button class="plain cursor-interaction" data-do="restart">Пройти заново</button>`;
@@ -89,7 +89,7 @@ function show(i){
   $("#back").classList.toggle("on",i<=1);
   $("#bar").classList.remove("on");
   if(id==="cam") openCam(); else stopCam();
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); scannerPanel.scrollTop=0;
 }
 $("#back").onclick=()=>{ if(cur===0) closeScanner(); else show(0); };
 $("#toScan").onclick=()=>show(1);
@@ -116,7 +116,7 @@ let stream=null, darkTimer=null;
 const video=$("#video");
 function camFail(msg){
   stopCam(); noCamMode=true; $("#camBox").style.display="none"; $("#nocam").classList.add("on"); $("#shot").style.display="none";
-  $("#pick").classList.remove("ghost"); if(msg) $("#nocamTxt").textContent=msg;
+  $("#pick").classList.remove("ghost"); $(".screen[data-s=cam]").classList.add("nocammode"); if(msg) $("#nocamTxt").textContent=msg;
 }
 async function openCam(){
   resetMsgs();
@@ -132,7 +132,7 @@ async function openCam(){
       // no torch (iPhone etc.): short plaque only while dark; torch supported: pulse the button instead
       $("#camDark").classList.toggle("on",dk&&!torchOk);
       $("#torch").classList.toggle("pulse",dk&&torchOk&&!torchOn); } },600);
-  }catch(e){ camFail(e&&e.name==="NotAllowedError"?"Доступ к камере запрещён. Загрузи фото левой ладони из галереи.":"Не удалось включить камеру. Загрузи фото левой ладони из галереи."); }
+  }catch(e){ camFail(e&&e.name==="NotAllowedError"?"Доступ к камере запрещён. Загрузи фото левой или правой ладони из галереи.":"Не удалось включить камеру. Загрузи фото левой или правой ладони из галереи."); }
 }
 /* torch: Android Chrome only, shown only when the track reports torch support */
 let torchOk=false, torchOn=false, torchTrack=null;
@@ -166,7 +166,7 @@ function brightness(src,w,h){
 }
 let noCamMode=false;
 function resetMsgs(){ $("#err").classList.remove("on"); $("#darkBox").classList.remove("on"); $("#busy").classList.remove("on"); $("#prev").hidden=true; $("#camBox").classList.remove("photo"); $("#shot").textContent="Сделать снимок";
-  if(noCamMode){ $("#camBox").style.display="none"; $("#nocam").classList.add("on"); } }
+  if(noCamMode){ $("#camBox").style.display="none"; $("#nocam").classList.add("on"); $(".screen[data-s=cam]").classList.add("nocammode"); } }
 
 $("#shot").onclick=()=>{
   if($("#camBox").classList.contains("photo")){ retake(); return; }
@@ -197,7 +197,7 @@ function showErr(why){
 /* palm validation */
 const TIPS=[4,8,12,16,20];
 function checkHand(res,w,h){
-  if(!res||!res.landmarks||!res.landmarks.length) return {ok:false,why:"На фото не нашли руку. Положи левую ладонь целиком в кадр."};
+  if(!res||!res.landmarks||!res.landmarks.length) return {ok:false,why:"На фото не нашли руку. Положи ладонь целиком в кадр."};
   let best=null, lastWhy="";
   for(let i=0;i<res.landmarks.length;i++){
     const L=res.landmarks[i], hd=res.handedness[i]&&res.handedness[i][0];
@@ -211,8 +211,9 @@ function checkHand(res,w,h){
     const isLeft=hd&&hd.categoryName==="Left";
     if(!inside){ lastWhy="Рука не влезла в кадр: все пальцы и запястье должны быть видны целиком."; continue; }
     if(palmLen<0.12){ lastWhy="Рука слишком далеко. Поднеси ладонь ближе к камере."; continue; }
-    if(isLeft&&cross<=0.25){ lastWhy="Похоже, это тыльная сторона руки. Разверни левую руку ладонью к камере."; continue; }
-    if(!isLeft){ lastWhy=cross>0.25?"Похоже, это тыльная сторона руки. Нужна левая ладонь.":"Похоже, это правая рука. Сфотографируй левую ладонь."; continue; }
+    // palm facing the camera: left palm -> cross > 0, right palm -> cross < 0; the back of a hand flips the sign for that hand
+    const facing = isLeft ? cross>0.25 : cross<-0.25;
+    if(!facing){ lastWhy="Похоже, это тыльная сторона руки. Разверни руку ладонью к камере."; continue; }
     const score=(hd?hd.score:0)+palmLen;
     if(!best||score>best.score) best={score,P,L,cross,hand:hd.categoryName};
   }
@@ -225,6 +226,7 @@ async function analyze(cv,w,h,fromCam){
   const prev=$("#prev"); prev.src=cv.toDataURL("image/jpeg",.85); prev.hidden=false; // local preview only
   $("#camBox").classList.add("photo"); if(fromCam) $("#shot").textContent="Переснять";
   if(noCamMode){ $("#nocam").classList.remove("on"); $("#camBox").style.display=""; video.style.display="none"; }
+  $(".screen[data-s=cam]").classList.remove("nocammode");
   $("#busy").classList.add("on"); $("#busyTxt").textContent=landmarker?"Проверяем фото…":"Загружаем ИИ-модель…";
   let lm; try{ lm=await loadModel(); }catch(e){ showErr("Не удалось загрузить модель. Обнови страницу и попробуй снова."); return; }
   $("#busyTxt").textContent="Проверяем фото…";
@@ -406,6 +408,7 @@ function openScanner(topic){
   focus=topic;
   landingPanel.hidden=true;
   scannerPanel.hidden=false;
+  document.documentElement.classList.add("scanner-open");
   show(0);
   loadModel().catch(()=>{});
 }
@@ -413,6 +416,7 @@ function closeScanner(){
   stopCam();
   scannerPanel.hidden=true;
   landingPanel.hidden=false;
+  document.documentElement.classList.remove("scanner-open");
   landingPanel.querySelector('[data-do="scan"]')?.focus();
   window.scrollTo(0,0);
 }

@@ -195,3 +195,67 @@ body{margin:0;background:#0d0e22} [hidden]{display:none!important}
 #scanner .disc{color:var(--muted)}
 #scanner .torch.lit{background:#fffbf4;color:#0d0e22}
 #scanner .row2 .cta{width:auto;flex:1 1 0;min-width:0}
+
+/* ===== v3: photorealistic palm + viewfinder, layout fixes ===== */
+/* lock page scroll while the scanner is open so nothing can slide under the top edge */
+html.scanner-open, html.scanner-open body{overflow:hidden;height:100%}
+#scanner:not([hidden]){position:fixed;inset:0;height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#scanner .app{min-height:100%}
+
+/* shared viewfinder corner brackets */
+.vf{position:absolute;width:26px;height:26px;border:2.5px solid rgba(227,201,255,.92);pointer-events:none;filter:drop-shadow(0 0 6px rgba(227,201,255,.45))}
+.vf.tl{top:12px;left:12px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.vf.tr{top:12px;right:12px;border-left:0;border-bottom:0;border-top-right-radius:12px}
+.vf.bl{bottom:12px;left:12px;border-right:0;border-top:0;border-bottom-left-radius:12px}
+.vf.br{bottom:12px;right:12px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+
+/* photo card with the real palm */
+.palmcard{position:relative;overflow:hidden;border-radius:24px;background:#0d0e22;border:1px solid rgba(86,83,107,.9);box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(227,201,255,.06)}
+.palmcard img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+#scanner .hero-palm{margin:8px 0 12px}
+#scanner .hero-palm .palmcard{width:min(230px,64vw);aspect-ratio:4/5}
+#scanner .nocam .palmcard.small{width:min(210px,58vw);aspect-ratio:4/5;margin:0 0 14px;border-radius:20px}
+#scanner .nocam{background:linear-gradient(180deg,#242239,#1c1a31);border:1px solid var(--edge);border-radius:24px;padding:18px 18px 20px}
+#scanner .nocam p{max-width:300px}
+
+/* scan beam */
+.beam{position:absolute;left:6%;right:6%;top:6%;height:3px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(227,201,255,.95) 18%,#fff 50%,rgba(227,201,255,.95) 82%,transparent);
+  box-shadow:0 0 16px 5px rgba(196,160,255,.55),0 0 40px 12px rgba(170,130,255,.22);
+  animation:palmscan 3.2s ease-in-out infinite}
+.beam:before{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(0deg,rgba(196,160,255,.28),transparent);pointer-events:none}
+@keyframes palmscan{0%{top:6%}50%{top:92%}100%{top:6%}}
+@media (prefers-reduced-motion:reduce){.beam{animation:none;top:50%}}
+
+/* live camera: clean corner brackets instead of a drawn hand */
+#scanner .cam .vfbox{position:absolute;inset:7% 9% 13%;pointer-events:none}
+#scanner .cam .vfbox .vf{width:34px;height:34px;border-width:3px}
+#scanner .cam .vfbox .vf.tl,#scanner .cam .vfbox .vf.tr{top:0}
+#scanner .cam .vfbox .vf.bl,#scanner .cam .vfbox .vf.br{bottom:0}
+#scanner .cam .vfbox .vf.tl,#scanner .cam .vfbox .vf.bl{left:0}
+#scanner .cam .vfbox .vf.tr,#scanner .cam .vfbox .vf.br{right:0}
+#scanner .cam.photo .vfbox{display:none}
+#scanner .cam .hint{background:rgba(9,8,24,.55);backdrop-filter:blur(4px);border:1px solid rgba(227,201,255,.18)}
+
+/* camera-denied fallback: keep the card and the button together, no giant gap */
+#scanner .screen[data-s="cam"].nocammode{justify-content:center}
+#scanner .screen[data-s="cam"].nocammode .spacer{flex:0 0 18px;min-height:18px}
+#scanner .screen[data-s="cam"].nocammode #pick{margin-top:0}
+
+/* pre-scan instruction frame */
+#clean27 .ny .frame.scanframe{position:relative;overflow:hidden;width:200px;height:236px;margin:16px auto 22px;border:1px solid var(--edge);border-radius:26px;background:#0d0e22;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#clean27 .ny .frame.scanframe img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 36%}
+#clean27 .ny .frame.scanframe .vf{width:24px;height:24px}
+@media (max-height:730px){
+  #clean27 .ny .frame.scanframe{width:176px;height:206px;margin:10px auto 14px}
+  #clean27 .ny .track{margin-bottom:24px}
+}
+/* intro must fit short mobile screens: shrink the photo card, keep the button fully visible */
+@media (max-height:760px){
+  #scanner .hero-palm .palmcard{width:min(196px,54vw)}
+  #scanner .hero-palm{margin:4px 0 8px}
+}
+@media (max-height:690px){
+  #scanner .hero-palm .palmcard{width:min(170px,48vw)}
+  #scanner .bul li{padding-top:5px;padding-bottom:5px}
+}

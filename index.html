@@ -88,10 +88,10 @@
 
   <section class="screen on" data-s="intro">
     <div class="kicker">Последний шаг</div>
-    <h2>Отсканируй левую ладонь</h2>
-    <div class="hero-palm"><svg viewBox="20 70 210 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M100 392 C96 350 84 318 66 290 L34 236 C26 222 40 208 54 220 L88 262 L88 122 C88 102 116 102 116 122 L117 196 L122 196 L122 98 C122 76 152 76 152 98 L153 194 L158 194 L158 112 C158 92 186 92 186 112 L187 200 L192 202 L192 150 C192 132 216 132 216 150 L216 230 C222 280 216 340 206 392" fill="#fff2ee" stroke="#ef695e" stroke-width="3" stroke-linejoin="round"/><path d="M210 232 C190 226 160 222 130 236" stroke="#FF406E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 268 C120 270 160 280 196 300" stroke="#FFE141" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M94 266 C122 300 130 340 120 388" stroke="#50E7B4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M156 386 C152 340 150 290 146 246" stroke="#B67BFF" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+    <h2>Отсканируй свою ладонь</h2>
+    <div class="hero-palm"><div class="palmcard"><img src="images/palm_real.jpg" alt="Открытая ладонь" width="864" height="1152"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i><b class="beam"></b></div></div>
     <ul class="bul">
-      <li>Положи левую руку ладонью к камере, пальцы чуть врозь</li>
+      <li>Положи левую или правую руку ладонью к камере, пальцы чуть врозь</li>
       <li>Нужен хороший свет и рука целиком в кадре</li>
       <li>Фото обрабатывается только на твоём телефоне и никуда не отправляется</li>
     </ul>
@@ -104,16 +104,16 @@
     <div class="cam" id="camBox">
       <video id="video" playsinline muted autoplay></video>
       <img class="prev" id="prev" alt="" hidden>
-      <svg class="contour" viewBox="20 70 210 330" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M100 392 C96 350 84 318 66 290 L34 236 C26 222 40 208 54 220 L88 262 L88 122 C88 102 116 102 116 122 L117 196 L122 196 L122 98 C122 76 152 76 152 98 L153 194 L158 194 L158 112 C158 92 186 92 186 112 L187 200 L192 202 L192 150 C192 132 216 132 216 150 L216 230 C222 280 216 340 206 392" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" stroke-linejoin="round" opacity=".9"/></svg>
+      <div class="vfbox" aria-hidden="true"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i></div>
       <div class="warn" id="camDark">Темно? Включи фонарик</div>
       <button class="torch" id="torch" type="button" aria-label="Фонарик" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-3 4v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10"/><path d="M12 13v2"/></svg></button>
-      <div class="hint" id="camHint">Помести левую ладонь в контур, пальцы врозь</div>
+      <div class="hint" id="camHint">Помести ладонь в рамку, пальцы чуть врозь</div>
       <div class="busy" id="busy"><div class="spin"></div><span id="busyTxt">Проверяем фото…</span></div>
     </div>
     <div class="nocam" id="nocam">
-      <svg viewBox="20 70 210 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M100 392 C96 350 84 318 66 290 L34 236 C26 222 40 208 54 220 L88 262 L88 122 C88 102 116 102 116 122 L117 196 L122 196 L122 98 C122 76 152 76 152 98 L153 194 L158 194 L158 112 C158 92 186 92 186 112 L187 200 L192 202 L192 150 C192 132 216 132 216 150 L216 230 C222 280 216 340 206 392" fill="#fff2ee" stroke="#ef695e" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round"/></svg>
-      <b style="font-size:17px">Загрузи фото левой ладони</b>
-      <p class="sub" style="margin:6px 0 0" id="nocamTxt">Камера недоступна. Сфотографируй ладонь и выбери фото из галереи.</p>
+      <div class="palmcard small"><img src="images/palm_real.jpg" alt="Открытая ладонь" width="864" height="1152"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i></div>
+      <b style="font-size:17px">Загрузи фото своей ладони</b>
+      <p class="sub" style="margin:6px 0 0" id="nocamTxt">Камера недоступна. Сфотографируй левую или правую ладонь и выбери фото из галереи.</p>
     </div>
     <div class="err" id="err"><b>Не видим ладонь, сфотографируй ещё раз</b><p id="errWhy"></p></div>
     <div class="dark" id="darkBox"><b>Слишком темно</b>Фото тёмное, линии могут считаться неточно. Лучше переснять при хорошем свете.
